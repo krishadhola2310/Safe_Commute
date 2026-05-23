@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeCommute | Empowering Women’s Safety</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #f0f7ff;
+      color: #333;
+    }
+
+    /* Navbar */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: linear-gradient(90deg, #0052d4, #4364f7, #6fb1fc);
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 80px;
+      z-index: 1000;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    header .logo {
+      font-size: 1.7em;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: white;
+    }
+
+    header nav a {
+      color: white;
+      text-decoration: none;
+      margin: 0 15px;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+
+    header nav a:hover {
+      color: #ffde59;
+    }
+
+    .btn-login {
+      background-color: #ffde59;
+      color: #004aad;
+      padding: 8px 18px;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-login:hover {
+      background-color: white;
+      color: #004aad;
+    }
+
+    /* Hero Section */
+    .hero {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0052d4, #4364f7, #6fb1fc);
+      color: white;
+      text-align: center;
+      padding: 0 20px;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      margin-bottom: 15px;
+      animation: fadeIn 1.2s ease;
+    }
+
+    .hero span {
+      color: #ffde59;
+    }
+
+    .hero p {
+      max-width: 700px;
+      font-size: 1.2rem;
+      margin-bottom: 30px;
+      opacity: 0.9;
+    }
+
+    .btn-primary {
+      background: #ffde59;
+      color: #004aad;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 25px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-primary:hover {
+      background: white;
+      color: #004aad;
+    }
+
+    /* Sections */
+    section {
+      padding: 80px 100px;
+      text-align: center;
+    }
+
+    section h2 {
+      font-size: 2em;
+      margin-bottom: 20px;
+    }
+
+    section p {
+      max-width: 800px;
+      margin: 0 auto 40px;
+      font-size: 1.1em;
+    }
+
+    /* About Section */
+    #about {
+      background-color: #ffffff;
+      color: black;
+      border-top: 5px solid #ffde59;
+    }
+
+    #about h2 {
+      color: #004aad;
+    }
+
+    #about p {
+      color: black;
+    }
+
+    /* Features Section */
+    #features {
+      background-color: #e8f1ff;
+      color: black;
+    }
+
+    #features h2 {
+      color: #004aad;
+    }
+
+    #features p {
+      color: black;
+    }
+
+    .feature-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+      margin-top: 30px;
+    }
+
+    .feature {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s ease;
+      border-top: 4px solid #004aad;
+      color: black;
+    }
+
+    .feature:hover {
+      transform: translateY(-8px);
+    }
+
+    .feature span {
+      font-size: 2em;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    /* Contact Section */
+    #contact {
+      background: linear-gradient(90deg, #0052d4, #4364f7, #6fb1fc);
+      color: white;
+      border-top: 5px solid #ffde59;
+    }
+
+    #contact p {
+      font-size: 1.1em;
+    }
+
+    footer {
+      text-align: center;
+      background: #004aad;
+      color: white;
+      padding: 15px 0;
+      font-size: 0.9em;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      header {
+        padding: 15px 30px;
+        flex-direction: column;
+      }
+
+      .hero h1 {
+        font-size: 2.2rem;
+      }
+
+      section {
+        padding: 60px 30px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="logo">SafeCommute</div>
+    <nav>
+      <a href="#about">About</a>
+      <a href="#features">Features</a>
+      <a href="#contact">Contact</a>
+      <button class="btn-login" onclick="window.location.href='login.html'">Login / Signup</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Empowering <span>Women's Safety</span> with Smart Travel</h1>
+    <p>SafeCommute ensures safe travel through live route planning, real-time alerts, sos alerts, report incidents, nearby help centers and community-driven safety support.</p>
+    <button class="btn-primary" onclick="window.location.href='login.html'">Get Started</button>
+  </section>
+
+  <section id="about">
+    <h2>About SafeCommute</h2>
+    <p>
+      SafeCommute is a digital safety platform built to empower women travelers. It integrates real-time tracking, alert systems, and community support 
+      to create safer public spaces and help women commute confidently.
+    </p>
+  </section>
+
+  <section id="features">
+    <h2>Key Features</h2>
+    <div class="feature-list">
+      <div class="feature">
+        <span>🗺️</span>
+        <h3>Smart Route Planning</h3>
+        <p>Find the safest route with live data and community-driven updates.</p>
+      </div>
+      <div class="feature">
+        <span>🚨</span>
+        <h3>Safety Alerts</h3>
+        <p>Instant notifications about unsafe areas or incidents nearby.</p>
+      </div>
+      <div class="feature">
+        <span>🆘</span>
+        <h3>SOS Alert</h3>
+        <p>Quickly raise an SOS signal to alert trusted contacts and local responders when you need help.</p>
+      </div>
+
+      <div class="feature">
+        <span>📍</span>
+        <h3>Nearby Help Centers</h3>
+        <p>Quickly locate police stations, hospitals, and safe shelters.</p>
+      </div>
+      <div class="feature">
+        <span>🙋‍♀️</span>
+        <h3>Incident Reporting</h3>
+        <p>Report incidents securely and anonymously for public awareness.</p>
+      </div>
+      <div class="feature">
+        <span>💬</span>
+        <h3>Community Support</h3>
+        <p>Empower others by sharing safety experiences and feedback.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <h2>Contact Us</h2>
+    <p>Email: support@safecommute.com</p>
+    <p>Phone: +91 98765 43210</p>
+  </section>
+
+  <footer>
+    <p>© 2025 SafeCommute | All Rights Reserved</p>
+  </footer>
+</body>
+</html>

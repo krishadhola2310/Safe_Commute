@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #f8f9fa;
+    }
+    h1, h2 {
+      margin-top: 10px;
+      color: #333;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 40px;
+      background: #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: left;
+    }
+    th {
+      background: #007bff;
+      color: white;
+      text-transform: uppercase;
+      font-size: 14px;
+    }
+    button {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      color: white;
+    }
+    button:hover {
+      opacity: 0.9;
+    }
+    button:nth-child(1) {
+      background-color: green;
+    }
+    button:nth-child(2) {
+      background-color: red;
+    }
+  </style>
+</head>
+<body>
+  <h1>👩‍💼 Admin Dashboard</h1>
+
+  <!-- INCIDENT REPORTS -->
+  <h2>Incident Reports</h2>
+  <table id="incidentTable">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Type</th>
+        <th>Description</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <!-- SOS ALERTS SECTION -->
+  <h2>🚨 SOS Alerts</h2>
+  <table id="sosTable">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Location</th>
+        <th>Services</th>
+        <th>Time</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <h2>🧾 Community Feedback </h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Area</th>
+        <th>Username</th>
+        <th>Rating</th>
+        <th>Message</th>
+        <th>Submitted At</th>
+      </tr>
+    </thead>
+    <tbody id="feedbackBody">
+      <tr><td colspan="6" align="center">Loading...</td></tr>
+    </tbody>
+  </table>
+
+  <script>
+    async function loadFeedback() {
+      try {
+        const res = await fetch("/api/community-feedback");
+        const data = await res.json();
+        const tbody = document.getElementById("feedbackBody");
+        tbody.innerHTML = "";
+
+        if (data.length === 0) {
+          tbody.innerHTML = "<tr><td colspan='6' align='center'>No feedback found</td></tr>";
+          return;
+        }
+
+        data.forEach(fb => {
+          tbody.innerHTML += `
+            <tr>
+              <td>${fb.id}</td>
+              <td>${fb.area}</td>
+              <td>${fb.username || '-'}</td>
+              <td>${fb.rating}</td>
+              <td>${fb.message || '-'}</td>
+              <td>${new Date(fb.created_at).toLocaleString()}</td>
+            </tr>`;
+        });
+      } catch (error) {
+        console.error("Error loading feedback:", error);
+        document.getElementById("feedbackBody").innerHTML =
+          "<tr><td colspan='6' align='center' style='color:red;'>Error fetching data</td></tr>";
+      }
+    }
+
+    loadFeedback();
+  </script>
+  
+  <footer>
+    <p>© 2025 Safe Commute | Women’s Safety Platform</p>
+  </footer>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

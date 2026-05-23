@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🚨 Live Alerts | SafeCommute</title>
+
+  <!-- Leaflet CSS -->
+   <link rel="stylesheet" href="css/style.css">
+
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet/dist/leaflet.css"
+  />
+
+  <style>
+            /* Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 40px;
+      background-color: #0d6efd;
+      color: white;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 10;
+    }
+
+    .logo {
+      font-size: 26px;
+      font-weight: bold;
+    }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      gap: 25px;
+    }
+
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      font-size: 18px;
+      transition: 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: #ff4e6e;
+    }
+  
+
+
+
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background-color: #f4f6f9;
+      color: #333;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+
+    h2 {
+      margin-top: 100px;
+      color: #0d6efd;
+    }
+
+    #map {
+      height: 60vh;
+      width: 95%;
+      margin: 20px auto;
+      border-radius: 12px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+      border: 2px solid #e0e0e0;
+    }
+
+    table {
+      width: 95%;
+      margin: 20px auto 100px;
+      border-collapse: collapse;
+      background: white;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+
+    th {
+      background: #0d6efd;
+      color: white;
+    }
+
+    tr:hover {
+      background-color: #f1f1f1;
+    }
+  </style>
+</head>
+
+<body>
+    <nav class="navbar">
+    <div class="logo">SafeCommute</div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="safe-route.html">Safe Route</a></li>
+      <li><a href="alerts.html">Alerts</a></li>
+      <li><a href="report-incident.html">Report Incident</a></li>
+      <li><a href="help-centers.html">Help Centers</a></li>
+      <li><a href="community.html">Community</a></li>
+    </ul>
+  </nav>
+  
+  <section id="alerts-section">
+    <h2>🚨 Live Incidents & SOS Alerts</h2>
+
+    <!-- Map Section -->
+    <div id="map"></div>
+
+    <!-- Alerts Table -->
+    <table id="alertTable">
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description / Services</th>
+          <th>Location</th>
+          <th>Time</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- Socket.IO + Leaflet JS -->
+  <script src="https://cdn.socket.io/4.7.4/socket.io.min.js"></script>
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+  <script>
+    console.log("✅ SafeCommute alerts page loaded!");
+
+    // ---------------------------
+    // SOCKET.IO SETUP
+    // ---------------------------
+    const socket = io("http://localhost:5000", {
+      transports: ["websocket"],
+      reconnectionAttempts: 5,
+      timeout: 5000
+    });
+
+    socket.on("connect", () => console.log("🟢 Connected to server!"));
+    socket.on("connect_error", (err) => console.error("🔴 Connection error:", err.message));
+
+    // ---------------------------
+    // MAP INITIALIZATION
+    // ---------------------------
+    const map = L.map("map").setView([21.1702, 72.8311], 12);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+
+    const tableBody = document.querySelector("#alertTable tbody");
+
+    // ---------------------------
+    // HELPER: Convert lat/lon → address
+    // ---------------------------
+    async function getAddress(lat, lng) {
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`);
+        const data = await res.json();
+        return data.display_name || `${lat}, ${lng}`;
+      } catch (err) {
+        console.error("Error fetching address:", err);
+        return `${lat}, ${lng}`;
+      }
+    }
+
+    // ---------------------------
+    // FUNCTION: Add alert to map + table
+    // ---------------------------
+    async function addAlert(alert, isSOS = false) {
+      const lat = parseFloat(alert.latitude);
+      const lng = parseFloat(alert.longitude);
+      if (isNaN(lat) || isNaN(lng)) return;
+
+      const address = await getAddress(lat, lng);
+      const createdAt = new Date(alert.created_at).toLocaleString();
+
+      const type = isSOS ? "SOS Alert" : alert.type;
+      const desc = isSOS ? alert.services : alert.description;
+
+      // Add row to table
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${type}</td>
+        <td>${desc || "-"}</td>
+        <td>${address}</td>
+        <td>${createdAt}</td>
+      `;
+      tableBody.prepend(tr);
+
+      // Add marker
+      const color = isSOS ? "red" : "blue";
+      const marker = L.circleMarker([lat, lng], {
+        color: color,
+        radius: 8,
+        fillOpacity: 0.7
+      }).addTo(map);
+
+      marker.bindPopup(`
+        <b>${type}</b><br>
+        ${desc || "No details"}<br>
+        <i>${address}</i><br>
+        <small>${createdAt}</small>
+      `);
+    }
+
+    // ---------------------------
+    // LOAD: Incidents + SOS Alerts
+    // ---------------------------
+    async function loadIncidents() {
+      try {
+        const res = await fetch("http://localhost:5000/api/incidents");
+        const data = await res.json();
+        for (const i of data) await addAlert(i, false);
+      } catch (err) {
+        console.error("❌ Error loading incidents:", err);
+      }
+    }
+
+    async function loadSOSAlerts() {
+      try {
+        const res = await fetch("http://localhost:5000/api/sos");
+        const data = await res.json();
+        for (const a of data) await addAlert(a, true);
+      } catch (err) {
+        console.error("❌ Error loading SOS alerts:", err);
+      }
+    }
+
+    // ---------------------------
+    // REAL-TIME UPDATES
+    // ---------------------------
+    socket.on("newIncident", async (incident) => {
+      console.log("🚨 New incident received:", incident);
+      await addAlert(incident, false);
+    });
+
+    socket.on("newSOSAlert", async (alert) => {
+      console.log("🆘 New SOS alert received:", alert);
+      await addAlert(alert, true);
+    });
+
+    // ---------------------------
+    // INITIAL LOAD
+    // ---------------------------
+    loadIncidents();
+    loadSOSAlerts();
+  </script>
+  <script src="js/sos.js"></script>
+</body>
+</html>
